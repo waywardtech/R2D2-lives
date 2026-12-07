@@ -1,24 +1,39 @@
-# R2 Runtime + Bat-Space Modeler workspace
+# R2 Runtime + Bat-Space Modeler
 
-> **Work in progress.** An active build of a safe control runtime for a Sphero
-> R2-D2 (R201) droid, alongside the spatial-modeling work beside it. It is
-> published so the work is visible, not because any part of it is finished.
-> `STATUS.md` carries the current phase and gate state; interfaces change
-> without notice, and real hardware movement stays behind the explicit
-> authorization and safety gates described in `AGENTS.md`.
+[![simulation-ci](https://github.com/waywardtech/R2D2-lives/actions/workflows/ci.yml/badge.svg)](https://github.com/waywardtech/R2D2-lives/actions/workflows/ci.yml)
 
-This incubation workspace contains two independently deployable products joined
-only through the versioned Spatial Agent Protocol (SAP):
+![R2 Runtime + Bat-Space Modeler visual](r2-runtime/webapp/R2D2/og.png)
 
-- `r2-runtime`: safe R2 control/runtime with simulation-default adapters and a
-  separately gated, disabled-by-default R201 hardware profile;
-- `bat-space-modeler`: generic spatial-modeler scaffold, with no acoustic solver
-  development before the R2 MVP gate;
-- `protocol`: public schemas, generated boundary types, and conformance tests;
-- `integration-lab`: deterministic simulators and cross-contract scenarios;
-- `specs`: the normative engineering specification pack.
+**Giving a Sphero R2-D2 (R201) droid an autonomous office life and acoustic spatial awareness — engineered with strict safety-critical boundaries.**
 
-Start with `AGENTS.md`, `specs/README.md`, and `STATUS.md`. On Windows, run:
+> **Work in progress.** Published so the architecture and progress are visible, not because any part is finished. [`STATUS.md`](STATUS.md) tracks the current phase and gate state; real hardware movement remains behind explicit authorization and safety gates in [`AGENTS.md`](AGENTS.md).
+
+## Architecture
+
+This workspace contains two independently deployable products that **never import each other** or share internal databases. They communicate exclusively through the versioned **Spatial Agent Protocol (SAP)**:
+
+```mermaid
+flowchart LR
+    BSM["bat-space-modeler\n(Acoustic spatial modeling\n& mission advisories)"] <-->|"Spatial Agent Protocol\n(JSON schemas + events)"| R2["r2-runtime\n(Safety executive, voice,\ncharacter & BLE owner)"]
+    R2 -->|"Default (CI & dev)"| SIM["integration-lab\n(Deterministic simulators)"]
+    R2 -.->|"Explicitly authorized\nlocal HIL gate only"| HW["Sphero R2-D2 R201\n(BLE hardware)"]
+```
+
+- **`r2-runtime`:** Safe Raspberry Pi control, voice, character behavior, and continuity with simulation-default adapters and a disabled-by-default R201 hardware profile.
+- **`bat-space-modeler`:** Standalone acoustic spatial modeling for generic mobile probe agents and microphone nodes (acoustic solver deferred until after the R2 MVP gate).
+- **`protocol`:** Public schemas, generated boundary types, and conformance tests.
+- **`integration-lab`:** Deterministic simulators and cross-contract scenarios.
+- **`specs`:** Normative engineering specification pack and Architecture Decision Records (ADRs).
+
+## Safety & Hardware Boundaries
+
+- **LLMs never drive motors:** An LLM or agent framework never writes motor values, owns a movement lease, or bypasses deterministic command validation.
+- **Hardwired safety overrides:** `stop`, `freeze`, watchdog expiry, collision, unsafe tilt, loss of control lease, critical battery, or BLE failure bypass the LLM immediately.
+- **Simulation-only CI:** Hosted CI uses hash-pinned lockfiles (`--require-hashes`) and enforces `verify_ci_safety.py`; real BLE entry points refuse by default without explicit local preflight authorization.
+
+## Quick Start (Simulation-Only)
+
+Start with [`AGENTS.md`](AGENTS.md), [`specs/README.md`](specs/README.md), and [`STATUS.md`](STATUS.md). On Windows (or use the matching `Makefile` targets on Linux/macOS):
 
 ```powershell
 python scripts/tasks.py bootstrap
@@ -31,7 +46,6 @@ python scripts/verify_ci_safety.py
 python scripts/verify_repository_hygiene.py
 ```
 
-GNU Make users can run the corresponding `make` targets. General automated paths
-and hosted CI are simulation-only. Real BLE entry points are separate, refuse by
-default, require exact local preflight/authorization, and are never invoked by
-`test` or CI. Hardware access and any movement remain separately authorized.
+## License
+
+[MIT License](LICENSE) © 2026 Daniel Teixeira-Gomes.
