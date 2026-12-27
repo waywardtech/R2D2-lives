@@ -13,6 +13,7 @@ Phase 1 hardware capability evidence and its separately gated HIL boundaries.
 
 | Requirement/gate item | State | Evidence/command/artifact | Notes |
 |---|---|---|---|
+| R2-005 / motion timing | in progress | `r2-runtime/tests/test_motion_safety.py` | Invalid clock and lease boundaries checked with a fake driver. Hardware gates remain open. |
 | ARCH-001 / standalone products | pass | `python scripts/tasks.py check` | Both isolated suites pass with peer absent |
 | SAP-001, SAP-003, SAP-005 | pass | protocol and integration tests | Session, clock, command lifecycle |
 | SAP-002, SAP-004 | pass | contract fixtures and sim smoke | SI/named-frame/pose uncertainty preserved |

@@ -1,0 +1,2 @@
+# Keep recorded evidence byte-identical on Windows checkouts.
+evidence/hil/** -text

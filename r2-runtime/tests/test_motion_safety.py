@@ -66,6 +66,40 @@ class MotionSafetyExecutiveTest(unittest.TestCase):
                     safety._lease = self.lease
                 self.assertEqual(safety.evaluate(request).reason, reason)
 
+    def test_nonfinite_lease_times_cannot_arm(self) -> None:
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    replace(self.lease, issued_monotonic_s=value)
+                with self.assertRaises(ValueError):
+                    replace(self.lease, expires_monotonic_s=value)
+
+    def test_nonfinite_deadlines_are_rejected(self) -> None:
+        self.safety.arm(self.lease)
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=value):
+                request = replace(
+                    self.request, deadline_monotonic_s=value, idempotency_key=str(value)
+                )
+                self.assertEqual(self.safety.evaluate(request).status, "rejected")
+        self.assertEqual(self.safety.evaluate(self.request).status, "accepted")
+
+    def test_invalid_clock_blocks_authority_and_triggers_one_hold(self) -> None:
+        for value in (float("nan"), float("inf"), float("-inf"), 98.0):
+            with self.subTest(value=value):
+                driver = FakeDriver()
+                safety = MotionSafetyExecutive(driver, monotonic=lambda: self.now)
+                self.now = value
+                with self.assertRaises(ValueError):
+                    safety.arm(self.lease)
+                self.now = 100.0
+                safety.arm(self.lease)
+                self.now = value
+                self.assertEqual(safety.evaluate(self.request).status, "rejected")
+                self.assertTrue(safety.watchdog_tick())
+                self.assertFalse(safety.watchdog_tick())
+                self.assertEqual(driver.stop_count, 1)
+
     def test_every_bound_fails_closed_without_driver_motion(self) -> None:
         self.safety.arm(self.lease)
         cases = (
