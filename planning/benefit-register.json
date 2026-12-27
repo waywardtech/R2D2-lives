@@ -194,6 +194,33 @@
       ],
       "result": "The watchdog-bounded run completed all durable stages. The supervising operator observed the two-leg to three-leg to two-leg wake cycle, dome reset then left/right/center sweep, LED flashes, an audible greeting-like vocalization, a short stationary pause, and final LEDs off; no locomotion was observed.",
       "next_action": "Record the immutable HIL report and operator observation as the completed stationary proof-of-life evidence; keep all future expressions separately authorized."
+    },
+    {
+      "id": "r2-005-sim-finite-time",
+      "scope": "simulation",
+      "state": "completed_benefit",
+      "hypothesis": "Validate timing before approval and stop relying on ordered comparisons with invalid timestamps.",
+      "baseline": {
+        "summary": "At 780591e the fake driver tests reproduced accepted NaN deadlines and expiry. Eight regression subcases failed.",
+        "evidence": [
+          "r2-runtime/tests/test_motion_safety.py"
+        ]
+      },
+      "measurement": {
+        "metric": "invalid timing regression failures",
+        "unit": "count",
+        "threshold": "0",
+        "collection": "Run the motion safety tests with the fake driver and injected monotonic clock."
+      },
+      "decision_rule": "Require rejection for invalid times, a single watchdog hold and preserved valid approvals.",
+      "sources": [
+        {
+          "kind": "official",
+          "url": "https://github.com/waywardtech/R2D2-lives/blob/780591ec6a8186309b2cef5e36a239d6ea35ed83/specs/docs/05-safety-security-privacy.md"
+        }
+      ],
+      "result": "All timing regression cases pass with the fake driver.",
+      "next_action": "Keep physical watchdog acceptance separately gated."
     }
   ]
 }

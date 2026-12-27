@@ -20,3 +20,11 @@ The non-actuating iPhone dashboard lives under `webapp/R2D2` and is deployed by
 Apache at `/R2D2/`. Its loopback chat service has bounded local continuity and
 no hardware command endpoint. See `../docs/proof-of-life-and-dashboard.md`.
 Real proof-of-life execution remains a separately armed HIL operation.
+
+## Simulation timing checks
+
+Use finite monotonic timestamps from one clock. A lease is active from issuance
+up to, but excluding, expiry. A clock outside that window blocks new approvals
+and the next watchdog tick requests one safe hold. An invalid command deadline
+also blocks approval. Check the simulated clock before issuing a new lease.
+These checks do not establish physical stopping performance.
